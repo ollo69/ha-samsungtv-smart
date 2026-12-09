@@ -32,6 +32,8 @@ I also added some code optimizition in the comunication layer using async aiohtt
 
 # Installation
 
+Requires Home Assistant 2025.7.0 or later.
+
 ### 1. Easy Mode
 
 Install via HACS.
@@ -62,25 +64,20 @@ After a correct installation, your configuration directory should look like the 
 # Configuration
 
 Once the component has been installed, you need to configure it in order to make it work.
-There are two ways of doing so:
-- Using the web interface (Lovelace) [**recommended**]
-- Manually editing the `configuration.yaml` file
+Set up the integration using the Home Assistant web interface. You can optionally supply additional settings in `configuration.yaml`.
 
 **Important**: To complete the configuration procedure properly, you must be sure that your **TV is turned on and
 connected to the LAN (wired or wireless)**. Stay near to your TV during configuration because probably you will need
 to accept the access request that will prompt on your TV screen.
 
-**Note**: To configure the component for using **SmartThings (strongly suggested)** you need to generate an access
-token as explained in [this guide](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/Smartthings.md).
+**Note**: To use **SmartThings (strongly suggested)**, configure the native Home Assistant SmartThings integration (recommended), or provide a personal access token as explained in [this guide](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/Smartthings.md).
 Also make sure your **TV is logged into your SmartThings account** and **registered in SmartThings phone app** before
 starting configuration.
 
 ### Option A: Configuration using the web UI [**recommended**]
 
-1. From the Home Assistant front-end, navigate to 'Configuration' then 'Integrations'. Click `+` button in botton right corner,
-search '**SamsungTV Smart**' and click 'Configure'.
-2. In the configuration mask, enter the IP address of the TV, the name for the Entity and the SmartThings personal
-access token (if created) and then click 'Submit'
+1. In Home Assistant, go to Settings > Devices & services > Add integration and search for **SamsungTV Smart**.
+2. Enter the TV's IP address and entity name. To enable SmartThings, select an existing native SmartThings entry or enter a personal access token, not both. Then click 'Submit'.
 3. **Important**: look for your TV screen and confirm **immediately** with OK if a popup appear.
 4. Congrats! You're all set!
 
@@ -96,8 +93,7 @@ You can still use `configuration.yaml` to set the additional parameter as explai
 
 ## Configuration options
 
-From the Home Assistant front-end, navigate to 'Configuration' then 'Integrations'. Identify the '**SamsungTV Smart**'
-integration configured for your TV and click the `OPTIONS` button.<br/>
+In Home Assistant, go to Settings > Devices & services, find the **SamsungTV Smart** integration entry for your TV and open its configuration options.<br/>
 Here you can change the following options:
 
 - **Use SmartThings TV Status information**<br/>
@@ -122,8 +118,8 @@ TV Channel Number will also be attached to the end of the media title (when appl
 
 - **Logo options**<br/>
 The background color and channel / service logo preference to use, example: "white-color" (background: white, logo: color).<br/>
-Supported values: "none", "white-color", "dark-white", "blue-color", "blue-white", "darkblue-white", "transparent-color", "transparent-white"<br/>
-Default value: "white-color" (background: white, logo: color)<br/>
+Supported options: Disabled, White background (color logo), Blue background (color or white logo), Dark background (white logo), and Transparent background (color or white logo).<br/>
+Default value: White background, Color logo<br/>
 Notice that your logo is missing or outdated? In case of a missing TV channel logo also make sure you have Smartthings enabled.
 This is required for the component to know the name of the TV channel.<br/>
 Check guide [here](https://github.com/jaruba/ha-samsungtv-tizen/blob/master/Logos.md)
@@ -139,14 +135,14 @@ You can add new logo images in this folder, using the following rules for logo f
   - must be in `png` format (suggested size is 400x400 pixels)
 
 - **Applications list load mode at startup**<br/>
-Possible values: `All Apps`, `Default Apps` and `Not Load`<br/>
+Possible values: `All Apps` (default), `Default Apps` and `Not Load`<br/>
 This option determine the mode application list is automatic generated.<br>
 With `All Apps` the list will contain all apps installed on the TV, with `Default Apps` will be generated a minimal list
 with only the most common application, with `Not Load` application list will be empty.<br/>
 **Note: If a custom `Application List` in config options is defined this option is not available.**<br>
 
 - **Method used to turn on TV**<br/>
-Possible values: `WOL Packet` and `SmartThings`<br/>
+Possible values: `WOL Packet` (default) and `SmartThings`<br/>
 **This option is available only if SmartThings is configured.**
 WOL Packet is better when TV use wired connection.<br/>
 SmartThings normally work only when TV use wireless connection.<br/>
@@ -157,7 +153,7 @@ Selecting this option and clicking submit a new options menu is opened containin
 ### Advanced options
 
 - **Applications launch method used**<br/>
-Possible values: `Control Web Socket Channel`, `Remote Web Socket Channel` and `Rest API Call`<br/>
+Possible values: `Control Web Socket Channel` (default), `Remote Web Socket Channel` and `Rest API Call`<br/>
 This option determine the mode used to launch applications.<br/>
 Use `Rest API Call` only if the other 2 methods do not work.<br/>
 
@@ -180,7 +176,7 @@ This can be any available `binary_sensor` that can better determinate the status
 because this method is already implemented by the integration.</br>
 
 - **Use volume mute status to detect fake power ON**<br/>
-(default = True)<br/>
+(default = False)<br/>
 When enabled try to detect fake power on based on the Volume mute state, based on the assumption that when the
 TV is powered on the volume is always unmuted.<br/>
 
@@ -241,8 +237,8 @@ This contains the APPS visible sources in the dropdown list in media player UI.<
 You can configure the pair list `Name: Key` using the yaml editor in the option page. If an application list is present in
 `configuration.yaml`, it will be imported in the options the first time that the integration is loaded.<br/>
 
-If the `Application list` is not manually configured, during startup the integration will try to automatically generate a list
-of available application and a log message is generated with the content of the list. This list can be used to create a manual
+If the `Application list` is not manually configured, the integration will try to automatically generate a list
+of available applications. Enable **Dump apps list on log file at startup** to log the installed applications at Info level. This list can be used to create a manual
 list following [app_list guide](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/App_list.md). Automatic list
 generation not work with some TV models.<br/>
 
@@ -329,8 +325,8 @@ the whitelisted words that can be seen on [this page](https://web.archive.org/we
 (json)(Optional)<br/>
 This contains the APPS visible sources in the dropdown list in media player UI.<br/>
 Default value: AUTOGENERATED<br/>
-If the `app_list` is not manually configured, during startup is generated a file in the custom component folder with the
-list of all available applications. This list can be used to create a manual list following [app_list guide](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/App_list.md)<br/>
+If the `app_list` is not manually configured, the integration tries to generate it automatically at startup.
+Enable **Dump apps list on log file at startup** to log the installed applications. This list can be used to create a manual list following [app_list guide](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/App_list.md)<br/>
 Example value: '{"Netflix": "11101200001", "YouTube": "111299001912", "Spotify": "3201606009684"}'<br/>
 Known lists of App IDs: [List 1](https://github.com/tavicu/homebridge-samsung-tizen/issues/26#issuecomment-447424879),
 [List 2](https://github.com/Ape/samsungctl/issues/75#issuecomment-404941201)<br/>
@@ -413,7 +409,7 @@ For more information about how we get the running app, read the [app_list guide]
 * Volume up on `SAMSUNG-TV-NAME-HERE` (increases volume by 1)
 * Volume down on `SAMSUNG-TV-NAME-HERE` (decreases volume by 1)
 * Set volume to 50 on `SAMSUNG-TV-NAME-HERE` (sets volume to 50 out of 100)
-* Mute `SAMSUNG-TV-NAME-HERE` (sets volume to 0)
+* Mute `SAMSUNG-TV-NAME-HERE` (mutes the sound)
 * Change input source to `DEVICE-NAME-HERE` on `SAMSUNG-TV-NAME-HERE` (only works if `DEVICE-NAME-HERE` is a whitelisted word from [this page](https://web.archive.org/web/20181218120801/https://developers.google.com/actions/reference/smarthome/traits/modes) under "Mode Settings")
 
 (if you find more supported voice commands, please create an issue so I can add them here)
@@ -428,7 +424,7 @@ service: media_player.play_media
 {
   "entity_id": "media_player.samsungtv",
   "media_content_type": "url",
-  "media_content_id": "FILE_URL",
+  "media_content_id": "FILE_URL"
 }
 ```
 Replace `FILE_URL` with the url of your file
@@ -444,7 +440,7 @@ service: media_player.play_media
   "entity_id": "media_player.samsungtv",
   "media_content_type": "url",
   "media_content_id": "YOUTUBE_URL",
-  "enqueue": "play",
+  "enqueue": "play"
 }
 ```
 Replace `YOUTUBE_URL` with the url of the video you want to play
