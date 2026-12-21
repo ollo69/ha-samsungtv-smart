@@ -873,6 +873,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         command_type=CMD_SEND_KEY,
         key_press_delay: float = 0,
         press=False,
+        fresh_wake_connection=False,
     ):
         """Send a key to the tv and handles exceptions."""
         if key_press_delay < 0:
@@ -919,7 +920,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
                     hold_delay = get_hold_time()
 
-                if hold_delay > 0:
+                if fresh_wake_connection and key_code == "KEY_POWER":
+                    ret_val = self._ws.send_wake_key()
+                elif hold_delay > 0:
                     ret_val = self._ws.hold_key(key_code, hold_delay)
                 else:
                     ret_val = self._ws.send_key(
@@ -952,10 +955,12 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         command_type=CMD_SEND_KEY,
         key_press_delay: float = 0,
         press=False,
+        fresh_wake_connection=False,
     ):
         """Send a key to the tv in async mode."""
         return await self.hass.async_add_executor_job(
-            self.send_command, payload, command_type, key_press_delay, press
+            self.send_command, payload, command_type, key_press_delay, press,
+            fresh_wake_connection,
         )
 
     async def _update_media(self):
@@ -1222,7 +1227,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             return False
 
         result = True
-        if not await self.async_send_command(cmd_power_on):
+        if not await self.async_send_command(
+            cmd_power_on, fresh_wake_connection=not self._ws.is_connected
+        ):
             turn_on_method = PowerOnMethod(
                 self._get_option(CONF_POWER_ON_METHOD, PowerOnMethod.WOL.value)
             )
