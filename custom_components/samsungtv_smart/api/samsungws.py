@@ -404,7 +404,9 @@ class SamsungTVWS:
         """Send a command using the appropriate websocket."""
         using_remote = False
         if not use_control:
-            if self._ws_remote:
+            if ws_socket is not None:
+                connection = ws_socket
+            elif self._ws_remote:
                 connection = self._ws_remote
                 using_remote = True
             else:
@@ -1018,9 +1020,9 @@ class SamsungTVWS:
         if self._ws_remote:
             self._ws_remote.close()
 
-    def open(self):
+    def open(self, *, reuse=True):
         """Open a WS client connection with the TV."""
-        if self.connection is not None:
+        if reuse and self.connection is not None:
             return self.connection
 
         is_ssl = self._is_ssl_connection()
@@ -1047,10 +1049,11 @@ class SamsungTVWS:
                 break
 
         if not completed:
-            self.close()
+            connection.close()
             raise ConnectionFailure(response)
 
-        self.connection = connection
+        if reuse:
+            self.connection = connection
         return connection
 
     def close(self):
@@ -1060,7 +1063,7 @@ class SamsungTVWS:
             _LOGGING.debug("Connection closed.")
         self.connection = None
 
-    def send_key(self, key, key_press_delay=None, cmd="Click"):
+    def send_key(self, key, key_press_delay=None, cmd="Click", *, ws_socket=None):
         """Send a key to the TV using appropriate WS connection."""
         _LOGGING.debug("Sending key %s", key)
         return self._ws_send(
@@ -1074,7 +1077,16 @@ class SamsungTVWS:
                 },
             },
             key_press_delay,
+            ws_socket=ws_socket,
         )
+
+    def send_wake_key(self):
+        """Send the wake key over a fresh, paired remote connection."""
+        connection = self.open(reuse=False)
+        try:
+            return self.send_key("KEY_POWER", key_press_delay=0, ws_socket=connection)
+        finally:
+            connection.close()
 
     def hold_key(self, key, seconds):
         """Send a key to the TV and keep it pressed for specific number of seconds"""
